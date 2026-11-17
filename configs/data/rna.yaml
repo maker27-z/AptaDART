@@ -1,0 +1,9 @@
+train: rna
+valid: rna
+tokenizer_name_or_path: vocab.txt
+rna_path: data/rna
+dataset_path: ${.rna_path}
+smiles_path: ${.rna_path}
+wrap: False
+streaming: False
+format: rna

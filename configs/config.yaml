@@ -1,0 +1,116 @@
+defaults:
+  - _self_
+  - /callbacks: [checkpoint_every_n_steps, checkpoint_monitor, learning_rate_monitor]
+  - /data: rna
+  - /model: rna-small-89M
+  - /strategy: ddp
+  - /noise: loglinear
+  - /lr_scheduler: constant_warmup
+  - /algo: bd3lm
+
+mode: train  # train / ppl_eval / sample_eval
+diffusion: absorbing_state
+
+seed: 1
+
+# 200 nt RNA + [BOS]/[EOS] = 202. With block_size=8, use model.length=208.
+block_size: 8
+
+loader:
+  global_batch_size: 16
+  eval_global_batch_size: ${.global_batch_size}
+  # Note: batch_size and eval_batch_size are **per machine**
+  batch_size: ${div_up:${.global_batch_size}, ${eval:${trainer.devices} * ${trainer.num_nodes}}}
+  eval_batch_size: ${div_up:${.eval_global_batch_size}, ${eval:${trainer.devices} * ${trainer.num_nodes}}}
+  num_workers: 16
+  pin_memory: True
+
+sampling:
+  noise_removal: False
+  num_sample_batches: 1  # Total samples: `num_gpus` * `loader.eval_batch_size` * num_sample_batches
+  var_length: False
+  logdir: ${hydra:run.dir}/samples
+  nucleus_p: 1.0
+  first_hitting: True # should be set to true when T >> block_size
+  kv_cache: False
+  # SMILES sampling: stop only on [EOS]; disable entropy-based early stopping
+  stop_on_eos_only: True
+  entropy_stop: False
+
+training:
+  ema: 0.9999
+  antithetic_sampling: True
+  sampling_eps: 1e-3
+  coeff_clip: -1.
+  resample: True
+  sampling_eps_min: 1e-3
+  sampling_eps_max: 1.0
+  from_pretrained: null
+  eval_nll: True # always evaluate nll if block size is 1
+
+eval:
+  checkpoint_path: ${cwd:}/checkpoints/last.ckpt  # Used to evaluate a checkpoint after training.
+  disable_ema: False
+  perplexity_batch_size: 8
+  compute_perplexity_on_sanity: False
+  enable_hf_eval: False
+  gen_ppl_eval_model_name_or_path: null
+  generate_samples: False
+
+optim:
+  weight_decay: 0
+  lr: 3e-4
+  beta1: 0.9
+  beta2: 0.999
+  eps: 1e-8
+
+trainer:
+  _target_: lightning.Trainer
+  accelerator: cuda
+  num_nodes: 1
+  devices: ${device_count:}
+  accumulate_grad_batches: ${div_up:${loader.global_batch_size}, ${eval:${trainer.devices} * ${loader.batch_size} * ${trainer.num_nodes}}}
+  gradient_clip_val: 1.0
+  precision: 'bf16-mixed'
+  num_sanity_val_steps: 2
+  # max_steps: 83_000 #3epoch
+  max_steps: 140_000 #5epoch
+  log_every_n_steps: 1_000
+  limit_train_batches: 1.0   # train on full dataset, can be used to toggle quick run
+  limit_val_batches: 1.0     # validate on a fraction of dataset, can be used to toggle quick run
+  val_check_interval: 0.1
+
+wandb:
+  project: BD3-LMs
+  notes: Block Denoising Discrete Diffusion Language Models
+  group: null
+  job_type: null
+  name: null
+  id: ${.name}_${seed}
+  tags:
+    - ${noise.type}
+    - ${data.train}
+    - ${data.valid}
+
+hydra:
+  run:
+    dir: ${hydra:runtime.cwd}/outputs/rna/${algo.name}-${model.name}-len${model.length}-bs${block_size}
+  job:
+    chdir: true
+
+checkpointing:
+  # Use custom `save_dir` if, e.g., saving to S3 bucket, otherwise leave this parameter as is
+  save_dir: ${cwd:}
+  # Note: `checkpoints` path should correspond to `checkpoint_every_n_steps.dirpath`
+  resume_from_ckpt: true
+  resume_ckpt_path: ${.save_dir}/checkpoints/last.ckpt
+
+# RNA data defaults (overridable via CLI)
+data:
+  tokenizer_name_or_path: vocab.txt
+  rna_path: data/rna
+  dataset_path: ${.rna_path}
+  smiles_path: ${.rna_path}
+  wrap: False
+  streaming: False
+  format: rna
