@@ -1,0 +1,4 @@
+file	seed	count	length	model_gpu_seconds	wall_seconds
+DF1.txt	11	5000	empirical_16-200	3420.479969	3428.06
+DF2.txt	22	5000	empirical_16-200	3888.723459	3899.03
+DF3.txt	33	5000	empirical_16-200	3760.271268	3768.96

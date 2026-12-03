@@ -1,0 +1,9 @@
+torch
+datasets
+numpy
+pandas
+matplotlib
+tqdm
+prettytable
+axial-positional-embedding
+linear-attention-transformer
