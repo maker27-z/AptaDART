@@ -1,0 +1,4 @@
+file	seed	count	gpu_sampling_seconds	wall_seconds
+NUWA1.txt	11	5000	1032.594526	1038.72
+NUWA2.txt	22	5000	1024.816663	1030.53
+NUWA3.txt	33	5000	1029.769045	1035.89

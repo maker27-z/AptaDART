@@ -1,0 +1,21 @@
+{
+  "dataset_path": "/data4/zsf/RNA_datasets/0_200_hf_dataset/final_dataset",
+  "output_dir": "/data5/zsf/RNA_code/Model_baselines/NUWA-BERT-adapted/out/ncrna_full",
+  "batch_size": 512,
+  "epochs": 10,
+  "learning_rate": 1e-05,
+  "warmup_steps": 10000,
+  "weight_decay": 0.01,
+  "seed": 42,
+  "num_workers": 4,
+  "max_len": 200,
+  "mlm_prob_start": 0.15,
+  "mlm_prob_end": 0.5,
+  "save_every_steps": 500,
+  "log_every_steps": 20,
+  "resume": null,
+  "max_steps": 0,
+  "limit_train_rows": 0,
+  "gradient_checkpointing": true,
+  "local_rank": 0
+}
