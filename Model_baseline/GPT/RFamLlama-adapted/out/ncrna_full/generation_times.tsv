@@ -1,0 +1,4 @@
+file	seed	count	gpu_sampling_seconds	wall_seconds
+RFamLlama1.txt	11	5000	710.911958	716.40
+RFamLlama2.txt	22	5000	704.290697	710.02
+RFamLlama3.txt	33	5000	706.740351	712.53
