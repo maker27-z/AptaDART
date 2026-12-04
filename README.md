@@ -47,9 +47,7 @@ AptaDART/
 └── BLOCKDIFFUSION_TRAINING_GUIDE.md
 ```
 
-This directory contains the three BlockDiffusion stages copied from
-`SoftMol-main` while preserving the relative module and Hydra configuration
-layout required by the original implementation:
+The directory contains three block diffusion stages, and the layout of the relevant modules and Hydra configuration required for the original implementation is as follows:
 
 1. general RNA pretraining (`main.py`);
 2. aptamer-specific causal continued pretraining
@@ -57,15 +55,14 @@ layout required by the original implementation:
 3. offline block-conditional diffusion DPO
    (`dpo_block_offline_finetune.py`).
 
-The repository contains code and the RNA vocabulary only. Training datasets and
-large checkpoints are supplied  through the command-line arguments in `scripts/`.
+The repository contains code and the RNA vocabulary only. 
 
 ## Environment
 
-The copied code was smoke-tested with the existing `softmol` Conda environment:
+Conda environment:
 
 ```bash
-conda activate softmol
+conda activate aptamer
 cd /xxx/xxx/xxx/AptaDART
 ```
 
@@ -91,18 +88,39 @@ bash scripts/run_aptamer_cpt.sh \
 
 # 3. Diffusion DPO from the selected CPT/EMA-policy checkpoint
 bash scripts/run_diffusion_dpo.sh \
-  /path/to/cpt_ema_policy.ckpt \
+  /path/to/cpt.ckpt \
   /path/to/chosen_train.fasta \
   /path/to/rejected_train.fasta \
-  /path/to/train_replay.csv
 ```
 
-The CPT dataset must be a Hugging Face `DatasetDict` saved with
-`datasets.save_to_disk` and contain `train` plus `validation` (or `valid`/`test`)
-splits. The DPO CSV replay file uses the `input` sequence column.
+## Generate
+```bash
+python sample.py \
+  -m rna-small-89M \
+  -c ./dpo_final.ckpt \
+  -v vocab.txt \
+  -l 208 \
+  -b 8 \
+  -T 128 \
+  -p 0.95 \
+  -n 5000 \
+  -e 100 \
+  -g 0 \
+  -s 45 \
+  -r 1 \
+  -o ./gen_output/BD  \
+  2>&1 | tee BD.log
+```
 
-`reference_alignment/code/prepare_reference_dataset.py` builds a deterministic
-9:1 aptamer split from FASTA, and
-`reference_alignment/code/export_ema_as_policy.py` converts a CPT checkpoint's
-EMA weights into policy weights before DPO.
-
+## Target-guided RNA envolution
+```bash
+pyhon ga_optimize.py   \
+   --input_file ./generation/BD.txxt \
+   --output_dir ./ga_output/RBD_output/ \
+   --boltz_template_yaml ./configs/RBD.yaml \
+   --boltz_output_root ./ga_output/RBD_output/ga_boltz2_hdock  \
+  --boltz_protein_chain_ids A \
+  --boltz_output_format mmcif \
+  --boltz_no_kernels \
+  --worker_visible_devices 0,1,3 
+```
