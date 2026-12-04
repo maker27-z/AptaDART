@@ -1,52 +1,5 @@
 # AptaDART block-diffusion training code
 
-## File structure
-
-```
-AptaDART/
-├── main.py
-├── diffusion.py
-├── dataloader.py
-├── dataset.py
-├── metrics.py
-├── noise_schedule.py
-├── tokenizer.py
-├── utils.py
-├── sample.py
-├── vocab.txt
-├── dpo_block_offline_finetune.py
-├── models/
-│   ├── __init__.py
-│   ├── dit.py
-│   └── ema.py
-├── configs/
-│   ├── config.yaml
-│   ├── sample.yaml
-│   ├── algo/
-│   ├── callbacks/
-│   ├── data/
-│   ├── lr_scheduler/
-│   ├── model/
-│   ├── noise/
-│   └── strategy/
-├── reference_alignment/
-│   ├── __init__.py
-│   └── code/
-│       ├── __init__.py
-│       ├── continued_pretrain_reference.py
-│       ├── export_ema_as_policy.py
-│       └── prepare_reference_dataset.py
-├── scripts/
-│   ├── run_general_pretraining.sh
-│   ├── run_aptamer_cpt.sh
-│   ├── run_diffusion_dpo.sh
-│   └── smoke_test.sh
-├── tests/
-│   └── smoke_imports.py
-├── README.md
-└── BLOCKDIFFUSION_TRAINING_GUIDE.md
-```
-
 The directory contains three block diffusion stages, and the layout of the relevant modules and Hydra configuration required for the original implementation is as follows:
 
 1. general RNA pretraining (`main.py`);
