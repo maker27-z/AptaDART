@@ -5,7 +5,7 @@ The directory contains three pre-training, DOP alignment and target-guided RNA e
 1. general RNA pretraining (`main.py`);
 2. causal continued pretraining (`reference_alignment/code/continued_pretrain_reference.py`);
 3. RL-based DPO alignment (`dpo_block_offline_finetune.py`).
-4. target-guided RNA evolution (ga_optimize.py)
+4. target-guided RNA evolution (`ga_optimize.py`)
 
 The repository contains code and the RNA vocabulary only. 
 
