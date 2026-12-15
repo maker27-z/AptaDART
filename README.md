@@ -78,9 +78,6 @@ RNA dataset:
 bash scripts/run_general_pretraining.sh /path/to/ncrna_hf_dataset
 ```
 
-The dataset path must point to a Hugging Face dataset previously saved with
-`datasets.save_to_disk`.
-
 **Argument:**
 
 - `ncrna_hf_dataset`: path to the general ncRNA pretraining dataset.
@@ -99,7 +96,7 @@ bash scripts/run_aptamer_cpt.sh \
 
 - `general_pretraining.ckpt`: checkpoint produced by general RNA pretraining;
 - `aptamer_hf_dataset`: Hugging Face `DatasetDict` containing `train` and
-  `validation` splits.
+  `validation` splits. [https://zenodo.org/records/24413672](https://zenodo.org/records/24413672)
 
 The CPT script preserves the block-diffusion objective while conditioning each
 block on its clean preceding blocks. The validation-selected checkpoint should
@@ -122,8 +119,7 @@ Run offline diffusion DPO from the selected CPT policy checkpoint:
 bash scripts/run_diffusion_dpo.sh \
   /path/to/cpt_ema_policy.ckpt \
   /path/to/chosen_train.fasta \
-  /path/to/rejected_train.fasta \
-  /path/to/train_replay.csv
+  /path/to/rejected_train.fasta
 ```
 
 **Arguments:**
@@ -132,9 +128,7 @@ bash scripts/run_diffusion_dpo.sh \
   exported into the policy state;
 - `chosen_train.fasta`: preferred aptamer sequences;
 - `rejected_train.fasta`: length- and composition-matched rejected ncRNA
-  sequences;
-- `train_replay.csv`: aptamer replay dataset containing an `input` sequence
-  column.
+  sequences.
 
 Each DPO pair consists of one preferred aptamer and one matched rejected ncRNA.
 The preferred and rejected sequences are evaluated using paired diffusion
@@ -192,7 +186,7 @@ a target-specific Boltz input template:
 
 ```bash
 python ga_optimize.py \
-  --input_file ./generation/generated_sequences.txt \
+  --input_file ./Datasets/Generate/example.txt \
   --output_dir ./ga_output/RBD_output \
   --boltz_template_yaml ./configs/RBD.yaml \
   --boltz_output_root ./ga_output/RBD_output/ga_boltz2_hdock \
