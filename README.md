@@ -188,7 +188,7 @@ a target-specific Boltz input template:
 python ga_optimize.py \
   --input_file ./Datasets/Generate/example.txt \
   --output_dir ./ga_output/RBD_output \
-  --boltz_template_yaml ./configs/RBD.yaml \
+  --boltz_template_yaml ./protein_configs/RBD.yaml \
   --boltz_output_root ./ga_output/RBD_output/ga_boltz2_hdock \
   --boltz_protein_chain_ids A \
   --boltz_output_format mmcif \
